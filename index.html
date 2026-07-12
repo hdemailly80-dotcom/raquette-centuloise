@@ -882,6 +882,12 @@ formEditConcours.addEventListener("submit", async (e) => {
 });
 
 document.getElementById("btn-delete-concours").addEventListener("click", async () => {
+  const code = prompt("Code de suppression requis :");
+  if(code === null) return;
+  if(code.trim() !== "80135"){
+    alert("Code incorrect. Le concours n'a pas été supprimé.");
+    return;
+  }
   const ok = confirm(`Supprimer définitivement le concours du ${fmtDate(currentConcours.date)} à ${currentConcours.lieu} ?\n\nToutes les inscriptions liées seront également supprimées.`);
   if(!ok) return;
   try{
