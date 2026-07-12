@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pétanque Club — Concours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --gravel-1:#a49c89;
+    --gravel-2:#8d8471;
+    --gravel-3:#c7bfa9;
+    --gravel-dark:#5e574a;
+    --metal-dark:#3a3b3f;
+    --metal-mid:#6d6e73;
+    --metal-light:#e8e8ec;
+    --wood:#c07830;
+    --wood-dark:#8f5820;
+    --moss:#6f7d4f;
+    --moss-dark:#4c5636;
+    --brick:#a23b2e;
+    --brick-dark:#762a21;
+    --chalk:#f6f2e7;
+    --ink:#2b2823;
+    --ink-soft:#57503f;
+    --card:#f2eee2;
+    --radius:14px;
+    --shadow-soft:0 6px 16px rgba(43,40,35,0.18);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+
+  body{
+    min-height:100vh;
+    font-family:'Work Sans', sans-serif;
+    color:var(--ink);
+    background-color:var(--gravel-1);
+    background-image:
+      radial-gradient(circle at 12% 22%, rgba(255,255,255,0.35) 0 2px, transparent 3px),
+      radial-gradient(circle at 68% 8%, rgba(0,0,0,0.18) 0 3px, transparent 4px),
+      radial-gradient(circle at 40% 55%, rgba(255,255,255,0.22) 0 2px, transparent 3px),
+      radial-gradient(circle at 85% 60%, rgba(0,0,0,0.15) 0 2px, transparent 3px),
+      radial-gradient(circle at 22% 80%, rgba(0,0,0,0.20) 0 3px, transparent 4px),
+      radial-gradient(circle at 55% 30%, rgba(255,255,255,0.18) 0 2px, transparent 3px),
+      radial-gradient(circle at 5% 60%, rgba(0,0,0,0.14) 0 2px, transparent 3px),
+      radial-gradient(circle at 92% 15%, rgba(255,255,255,0.28) 0 2px, transparent 3px);
+    background-size: 46px 46px, 60px 60px, 38px 38px, 52px 52px, 64px 64px, 34px 34px, 48px 48px, 58px 58px;
+    background-repeat: repeat;
+    padding: 24px 16px 60px;
+  }
+
+  .wrap{max-width:760px;margin:0 auto;}
+
+  header.site{
+    text-align:center;
+    margin-bottom: 28px;
+  }
+  header.site .badge{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    background:var(--metal-dark);
+    color:var(--chalk);
+    font-family:'Oswald', sans-serif;
+    letter-spacing:0.06em;
+    font-size:13px;
+    text-transform:uppercase;
+    padding:6px 14px;
+    border-radius:999px;
+    margin-bottom:10px;
+  }
+  header.site h1{
+    font-family:'Oswald', sans-serif;
+    font-weight:700;
+    font-size:clamp(28px,6vw,42px);
+    margin:0;
+    color:var(--ink);
+    text-shadow: 0 2px 0 rgba(255,255,255,0.35);
+  }
+  header.site p{
+    margin:6px 0 0;
+    color:var(--ink-soft);
+    font-size:15px;
+  }
+
+  .panel{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-soft);
+    padding:26px 22px;
+    border:1px solid rgba(0,0,0,0.08);
+    margin-bottom:20px;
+  }
+
+  .throw-line{
+    height:4px;
+    background:repeating-linear-gradient(90deg, var(--chalk) 0 18px, transparent 18px 28px);
+    border-radius:2px;
+    margin: 26px 0 30px;
+    opacity:0.9;
+  }
+
+  /* Boules d'accueil */
+  .boule-row{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    flex-wrap:wrap;
+    margin: 10px 0 8px;
+  }
+  .boule-btn{
+    appearance:none;
+    border:none;
+    cursor:pointer;
+    width:168px;
+    height:168px;
+    border-radius:50%;
+    background: radial-gradient(circle at 33% 28%, var(--metal-light) 0%, #b7b8bd 26%, var(--metal-mid) 62%, var(--metal-dark) 100%);
+    box-shadow:
+      inset -8px -8px 16px rgba(0,0,0,0.35),
+      inset 8px 8px 16px rgba(255,255,255,0.35),
+      0 10px 20px rgba(0,0,0,0.35);
+    color:var(--chalk);
+    font-family:'Oswald', sans-serif;
+    font-weight:600;
+    font-size:16px;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:transform 0.25s ease, box-shadow 0.25s ease;
+    text-shadow:0 1px 3px rgba(0,0,0,0.6);
+  }
+  .boule-btn .icon{font-size:34px;line-height:1;}
+  .boule-btn:hover{
+    transform:translateY(-4px) rotate(-6deg);
+    box-shadow:
+      inset -8px -8px 16px rgba(0,0,0,0.35),
+      inset 8px 8px 16px rgba(255,255,255,0.4),
+      0 16px 26px rgba(0,0,0,0.4);
+  }
+  .boule-btn:active{transform:translateY(0) rotate(0deg) scale(0.97);}
+  @media (prefers-reduced-motion: reduce){
+    .boule-btn, .boule-btn:hover{transform:none;transition:none;}
+  }
+  @media (max-width:480px){
+    .boule-btn{width:132px;height:132px;font-size:13px;}
+    .boule-btn .icon{font-size:26px;}
+  }
+
+  h2.section-title{
+    font-family:'Oswald', sans-serif;
+    font-weight:600;
+    font-size:22px;
+    margin:0 0 18px;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  h2.section-title .cochon{
+    width:14px;height:14px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #e6b06a, var(--wood) 55%, var(--wood-dark) 100%);
+    display:inline-block;
+    box-shadow:0 2px 4px rgba(0,0,0,0.35);
+  }
+
+  label{
+    display:block;
+    font-weight:600;
+    font-size:14px;
+    margin:16px 0 6px;
+    color:var(--ink);
+  }
+  label.first{margin-top:0;}
+
+  input[type=text], input[type=date], input[type=number], select{
+    width:100%;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1.5px solid var(--gravel-dark);
+    background:var(--chalk);
+    font-family:'Work Sans', sans-serif;
+    font-size:15px;
+    color:var(--ink);
+  }
+  input:focus, select:focus{
+    outline:3px solid rgba(192,120,48,0.4);
+    border-color:var(--wood);
+  }
+
+  .radio-group{display:flex;gap:10px;flex-wrap:wrap;}
+  .radio-pill{
+    position:relative;
+  }
+  .radio-pill input{
+    position:absolute;
+    opacity:0;
+    width:100%;height:100%;
+    cursor:pointer;
+    margin:0;
+  }
+  .radio-pill span{
+    display:inline-block;
+    padding:9px 18px;
+    border-radius:999px;
+    border:1.5px solid var(--gravel-dark);
+    background:var(--chalk);
+    font-size:14px;
+    font-weight:600;
+    color:var(--ink-soft);
+    transition:all 0.15s ease;
+  }
+  .radio-pill input:checked + span{
+    background:var(--wood);
+    border-color:var(--wood-dark);
+    color:#fff;
+  }
+  .radio-pill input:focus-visible + span{
+    outline:3px solid rgba(192,120,48,0.5);
+  }
+
+  .conditional-block{
+    margin-top:14px;
+    padding:14px 16px;
+    border-left:4px solid var(--wood);
+    background:rgba(192,120,48,0.08);
+    border-radius:0 10px 10px 0;
+  }
+
+  .btn{
+    font-family:'Oswald', sans-serif;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    font-size:14px;
+    padding:12px 22px;
+    border-radius:10px;
+    border:none;
+    cursor:pointer;
+    color:#fff;
+    transition:transform 0.12s ease, filter 0.12s ease;
+  }
+  .btn:hover{filter:brightness(1.08);}
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--wood);}
+  .btn-primary:hover{background:var(--wood-dark);}
+  .btn-secondary{background:var(--metal-mid);}
+  .btn-secondary:hover{background:var(--metal-dark);}
+  .btn-ghost{
+    background:transparent;
+    color:var(--ink-soft);
+    border:1.5px solid var(--gravel-dark);
+  }
+  .btn-ghost:hover{background:rgba(0,0,0,0.05);}
+  .btn-danger{background:var(--brick);}
+  .btn-danger:hover{background:var(--brick-dark);}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px;}
+
+  .back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:none;
+    border:none;
+    color:var(--ink-soft);
+    font-weight:600;
+    font-size:14px;
+    cursor:pointer;
+    margin-bottom:14px;
+    padding:4px 0;
+  }
+  .back-link:hover{color:var(--ink);}
+
+  .hidden{display:none !important;}
+
+  .concours-card{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    background:var(--chalk);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    border:1.5px solid var(--gravel-dark);
+    cursor:pointer;
+    transition:border-color 0.15s ease, transform 0.1s ease;
+  }
+  .concours-card:hover{border-color:var(--wood);transform:translateX(2px);}
+  .concours-card .cc-main{font-weight:600;font-size:15px;}
+  .concours-card .cc-sub{font-size:13px;color:var(--ink-soft);margin-top:2px;}
+  .concours-card .cc-arrow{font-size:20px;color:var(--wood);}
+
+  .empty-state{
+    text-align:center;
+    padding:30px 10px;
+    color:var(--ink-soft);
+  }
+  .empty-state .icon{font-size:40px;display:block;margin-bottom:10px;}
+
+  .concours-header{
+    background:var(--metal-dark);
+    color:var(--chalk);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-bottom:20px;
+  }
+  .concours-header .ch-date{
+    font-family:'Oswald', sans-serif;
+    font-size:20px;
+    font-weight:600;
+  }
+  .concours-header .ch-details{
+    font-size:14px;
+    opacity:0.85;
+    margin-top:4px;
+    font-family:'Roboto Mono', monospace;
+  }
+
+  .team-list{list-style:none;margin:0 0 20px;padding:0;}
+  .team-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    background:var(--chalk);
+    border-radius:10px;
+    padding:10px 14px;
+    margin-bottom:8px;
+    border-left:5px solid var(--moss);
+  }
+  .team-row.incomplete{border-left-color:var(--wood);}
+  .team-row .players{font-size:14px;}
+  .player-name{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    margin-right:10px;
+    font-weight:500;
+  }
+  .player-name .remove-x{
+    cursor:pointer;
+    color:var(--brick);
+    font-weight:700;
+    font-size:13px;
+    border:none;
+    background:none;
+    padding:0 2px;
+    line-height:1;
+  }
+  .player-name .remove-x:hover{color:var(--brick-dark);}
+  .team-row .status-tag{
+    font-family:'Roboto Mono', monospace;
+    font-size:12px;
+    font-weight:500;
+    padding:4px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .status-tag.complete{background:rgba(111,125,79,0.18);color:var(--moss-dark);}
+  .status-tag.incomplete{background:rgba(192,120,48,0.18);color:var(--wood-dark);}
+  .join-btn{
+    font-size:12px;
+    padding:6px 12px;
+    border-radius:8px;
+  }
+
+  fieldset{border:none;margin:0;padding:0;}
+  legend{font-weight:600;font-size:14px;margin-bottom:6px;padding:0;}
+
+  .loading-msg{
+    text-align:center;
+    color:var(--ink-soft);
+    padding:20px;
+    font-style:italic;
+  }
+  .error-msg{
+    background:rgba(162,59,46,0.12);
+    color:var(--brick-dark);
+    padding:12px 14px;
+    border-radius:10px;
+    font-size:14px;
+    margin-bottom:14px;
+  }
+
+  footer.site{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:12px;
+    margin-top:20px;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="site">
+    <span class="badge">⛃ Boulodrome numérique</span>
+    <h1>Pétanque Club</h1>
+    <p>Créer un concours, s'inscrire, trouver un équipier.</p>
+  </header>
+
+  <!-- VUE ACCUEIL -->
+  <section id="view-home" class="panel">
+    <h2 class="section-title"><span class="cochon"></span>Que veux-tu faire ?</h2>
+    <div class="boule-row">
+      <button class="boule-btn" id="btn-go-create">
+        <span class="icon">⛃</span>
+        Créer<br>un concours
+      </button>
+      <button class="boule-btn" id="btn-go-list">
+        <span class="icon">🤝</span>
+        S'inscrire /<br>Consulter
+      </button>
+    </div>
+  </section>
+
+  <!-- VUE CREATION CONCOURS -->
+  <section id="view-create" class="panel hidden">
+    <button class="back-link" data-back="view-home">← Retour à l'accueil</button>
+    <h2 class="section-title"><span class="cochon"></span>Créer un concours</h2>
+    <form id="form-create">
+      <label class="first" for="cc-date">Date du concours</label>
+      <input type="date" id="cc-date" required>
+
+      <label for="cc-lieu">Lieu</label>
+      <input type="text" id="cc-lieu" placeholder="Ex. Saint Riquier, gymnase municipal..." required>
+
+      <label>Format</label>
+      <div class="radio-group">
+        <label class="radio-pill">
+          <input type="radio" name="cc-format" value="Doublette" checked>
+          <span>Doublette</span>
+        </label>
+        <label class="radio-pill">
+          <input type="radio" name="cc-format" value="Triplette">
+          <span>Triplette</span>
+        </label>
+      </div>
+
+      <div id="cc-riquier-block" class="conditional-block hidden">
+        <label class="first" for="cc-prix">Prix</label>
+        <input type="text" id="cc-prix" placeholder="Ex. 5€ ou gratuit">
+
+        <label>Accès</label>
+        <div class="radio-group">
+          <label class="radio-pill">
+            <input type="radio" name="cc-acces" value="Ouvert à tous" checked>
+            <span>Ouvert à tous</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="cc-acces" value="Interne">
+            <span>Interne</span>
+          </label>
+        </div>
+
+        <div id="cc-interne-block" class="conditional-block hidden">
+          <label class="first">Type interne</label>
+          <div class="radio-group">
+            <label class="radio-pill">
+              <input type="radio" name="cc-soustype" value="Mêlée" checked>
+              <span>Mêlée</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="cc-soustype" value="Équipe formée">
+              <span>Équipe formée</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary">Créer le concours et s'inscrire →</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- VUE LISTE DES CONCOURS -->
+  <section id="view-list" class="panel hidden">
+    <button class="back-link" data-back="view-home">← Retour à l'accueil</button>
+    <h2 class="section-title"><span class="cochon"></span>Les concours</h2>
+    <div id="list-content"><div class="loading-msg">Chargement des concours…</div></div>
+  </section>
+
+  <!-- VUE DETAIL CONCOURS -->
+  <section id="view-detail" class="panel hidden">
+    <button class="back-link" data-back="view-list">← Retour à la liste</button>
+    <div id="detail-header"></div>
+    <div id="detail-content"><div class="loading-msg">Chargement des inscriptions…</div></div>
+
+    <div class="throw-line"></div>
+
+    <div id="detail-register-choice" class="btn-row">
+      <button class="btn btn-primary" id="btn-with-partner">M'inscrire avec partenaire(s)</button>
+      <button class="btn btn-secondary" id="btn-waiting">M'inscrire en attente de partenaire</button>
+    </div>
+
+    <form id="form-register" class="hidden">
+      <h2 class="section-title" style="font-size:17px;margin-top:20px;"><span class="cochon"></span><span id="register-title">Inscription</span></h2>
+      <label class="first" for="reg-moi">Ton nom</label>
+      <input type="text" id="reg-moi" required placeholder="Ton nom et prénom">
+
+      <div id="reg-partner-count-block" class="hidden">
+        <label>Tu connais déjà</label>
+        <div class="radio-group">
+          <label class="radio-pill">
+            <input type="radio" name="reg-partner-count" value="1" checked>
+            <span>1 partenaire</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="reg-partner-count" value="2">
+            <span>2 partenaires</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="reg-partner1-block" class="hidden">
+        <label for="reg-partner1">Nom du partenaire</label>
+        <input type="text" id="reg-partner1" placeholder="Nom et prénom">
+      </div>
+      <div id="reg-partner2-block" class="hidden">
+        <label for="reg-partner2">Nom du 2e partenaire</label>
+        <input type="text" id="reg-partner2" placeholder="Nom et prénom">
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary">Valider l'inscription</button>
+        <button type="button" class="btn btn-ghost" id="btn-cancel-register">Annuler</button>
+      </div>
+    </form>
+  </section>
+
+  <footer class="site">Pétanque Club — outil interne, données stockées dans Google Sheets.</footer>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURATION
+   Remplace la valeur ci-dessous par l'URL de ton déploiement
+   Apps Script (voir Code.gs et le README fournis à côté).
+   ============================================================ */
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxxyNDVmI-u0ilcSOp5udxk0FlAay0n2qqiFT0DuWmYLA1aTmxiRjJ5if_LKR1nmIX1/exec";
+
+/* ============================================================
+   ETAT
+   ============================================================ */
+let currentConcours = null;      // objet concours sélectionné
+let currentInscriptions = [];    // inscriptions du concours courant
+let registerMode = null;         // "with" | "waiting"
+
+/* ============================================================
+   UTILITAIRES
+   ============================================================ */
+function uid(prefix){
+  return prefix + "_" + Date.now() + "_" + Math.random().toString(36).slice(2,7);
+}
+
+function normalizeLieu(str){
+  return str
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isRiquier(lieu){
+  const n = normalizeLieu(lieu);
+  return /^(st\.?|saint)\s*riquier$/.test(n) || n.includes("riquier");
+}
+
+function showView(id){
+  document.querySelectorAll("section.panel").forEach(s => s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function fmtDate(iso){
+  if(!iso) return "";
+  const d = new Date(iso + "T00:00:00");
+  if(isNaN(d)) return iso;
+  return d.toLocaleDateString("fr-FR", {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+}
+
+async function apiGet(params){
+  const qs = new URLSearchParams(params).toString();
+  const res = await fetch(APPS_SCRIPT_URL + "?" + qs);
+  return res.json();
+}
+
+async function apiPost(action, data){
+  const payload = JSON.stringify({action, ...data});
+  await fetch(APPS_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: {"Content-Type": "application/x-www-form-urlencoded"},
+    body: "payload=" + encodeURIComponent(payload)
+  });
+}
+
+/* ============================================================
+   NAVIGATION ACCUEIL
+   ============================================================ */
+document.getElementById("btn-go-create").addEventListener("click", () => showView("view-create"));
+document.getElementById("btn-go-list").addEventListener("click", () => {
+  showView("view-list");
+  loadConcoursList();
+});
+document.querySelectorAll("[data-back]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const target = btn.getAttribute("data-back");
+    showView(target);
+    if(target === "view-list") loadConcoursList();
+  });
+});
+
+/* ============================================================
+   FORMULAIRE CREATION CONCOURS
+   ============================================================ */
+const ccLieu = document.getElementById("cc-lieu");
+const ccRiquierBlock = document.getElementById("cc-riquier-block");
+const ccInterneBlock = document.getElementById("cc-interne-block");
+
+function refreshRiquierVisibility(){
+  const show = isRiquier(ccLieu.value || "");
+  ccRiquierBlock.classList.toggle("hidden", !show);
+}
+ccLieu.addEventListener("input", refreshRiquierVisibility);
+
+document.querySelectorAll('input[name="cc-acces"]').forEach(r => {
+  r.addEventListener("change", () => {
+    const interne = document.querySelector('input[name="cc-acces"]:checked').value === "Interne";
+    ccInterneBlock.classList.toggle("hidden", !interne);
+  });
+});
+
+document.getElementById("form-create").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const date = document.getElementById("cc-date").value;
+  const lieu = ccLieu.value.trim();
+  const format = document.querySelector('input[name="cc-format"]:checked').value;
+  const riquier = isRiquier(lieu);
+
+  const payload = {
+    id: uid("cc"),
+    date, lieu, format,
+    prix: riquier ? document.getElementById("cc-prix").value.trim() : "",
+    acces: riquier ? document.querySelector('input[name="cc-acces"]:checked').value : "",
+    sousType: (riquier && document.querySelector('input[name="cc-acces"]:checked').value === "Interne")
+      ? document.querySelector('input[name="cc-soustype"]:checked').value : ""
+  };
+
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Création en cours…";
+
+  try{
+    await apiPost("createConcours", payload);
+    currentConcours = payload;
+    e.target.reset();
+    ccRiquierBlock.classList.add("hidden");
+    ccInterneBlock.classList.add("hidden");
+    openDetail(payload);
+  }catch(err){
+    alert("Impossible de créer le concours. Vérifie ta connexion ou l'URL Apps Script.");
+  }finally{
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Créer le concours et s'inscrire →";
+  }
+});
+
+/* ============================================================
+   LISTE DES CONCOURS
+   ============================================================ */
+async function loadConcoursList(){
+  const container = document.getElementById("list-content");
+  container.innerHTML = '<div class="loading-msg">Chargement des concours…</div>';
+  try{
+    const data = await apiGet({action:"concours"});
+    const list = (data.concours || []).slice().sort((a,b) => (a.date || "").localeCompare(b.date || ""));
+    if(list.length === 0){
+      container.innerHTML = '<div class="empty-state"><span class="icon">⛃</span>Aucun concours pour le moment.<br>Crée le premier depuis l\'accueil !</div>';
+      return;
+    }
+    container.innerHTML = "";
+    list.forEach(c => {
+      const card = document.createElement("div");
+      card.className = "concours-card";
+      const extras = [];
+      if(c.prix) extras.push("Prix : " + c.prix);
+      if(c.acces) extras.push(c.acces);
+      if(c.sousType) extras.push(c.sousType);
+      card.innerHTML = `
+        <div>
+          <div class="cc-main">${fmtDate(c.date)} — ${escapeHtml(c.lieu)}</div>
+          <div class="cc-sub">${c.format}${extras.length ? " · " + extras.map(escapeHtml).join(" · ") : ""}</div>
+        </div>
+        <div class="cc-arrow">→</div>
+      `;
+      card.addEventListener("click", () => openDetail(c));
+      container.appendChild(card);
+    });
+  }catch(err){
+    container.innerHTML = '<div class="error-msg">Impossible de charger les concours. Vérifie ta connexion ou l\'URL Apps Script.</div>';
+  }
+}
+
+function escapeHtml(str){
+  return String(str || "").replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+}
+
+/* ============================================================
+   DETAIL CONCOURS + INSCRIPTIONS
+   ============================================================ */
+function openDetail(concours){
+  currentConcours = concours;
+  showView("view-detail");
+
+  const header = document.getElementById("detail-header");
+  const extras = [];
+  if(concours.prix) extras.push("Prix : " + concours.prix);
+  if(concours.acces) extras.push(concours.acces);
+  if(concours.sousType) extras.push(concours.sousType);
+  header.innerHTML = `
+    <div class="concours-header">
+      <div class="ch-date">${fmtDate(concours.date)}</div>
+      <div class="ch-details">${escapeHtml(concours.lieu)} · ${concours.format}${extras.length ? " · " + extras.map(escapeHtml).join(" · ") : ""}</div>
+    </div>
+  `;
+
+  resetRegisterForm();
+  loadInscriptions();
+}
+
+async function loadInscriptions(){
+  const container = document.getElementById("detail-content");
+  container.innerHTML = '<div class="loading-msg">Chargement des inscriptions…</div>';
+  try{
+    const data = await apiGet({action:"inscriptions", concoursId: currentConcours.id});
+    currentInscriptions = data.inscriptions || [];
+    renderInscriptions();
+  }catch(err){
+    container.innerHTML = '<div class="error-msg">Impossible de charger les inscriptions. Vérifie ta connexion ou l\'URL Apps Script.</div>';
+  }
+}
+
+function renderInscriptions(){
+  const container = document.getElementById("detail-content");
+  if(currentInscriptions.length === 0){
+    container.innerHTML = '<div class="empty-state"><span class="icon">🤝</span>Personne d\'inscrit pour l\'instant.<br>Sois le premier !</div>';
+    return;
+  }
+
+  const totalSlots = currentConcours.format === "Triplette" ? 3 : 2;
+  let html = '<ul class="team-list">';
+  currentInscriptions.forEach(ins => {
+    const slots = [ins.joueur1, ins.joueur2, ins.joueur3].slice(0, totalSlots);
+    const complete = ins.nbManquant === 0 || ins.nbManquant === "0";
+    const playersHtml = slots.map((name, idx) => {
+      if(!name) return "";
+      return `<span class="player-name">${escapeHtml(name)}
+        <button class="remove-x" title="Se désinscrire" data-id="${ins.id}" data-name="${escapeHtml(name)}">✕</button>
+      </span>`;
+    }).join("");
+
+    const nbManquant = Number(ins.nbManquant) || 0;
+    let statusHtml, joinBtnHtml = "";
+    if(complete){
+      statusHtml = '<span class="status-tag complete">Équipe complète</span>';
+    }else{
+      const label = nbManquant === 1 ? "Cherche 1 partenaire" : `Cherche ${nbManquant} partenaires`;
+      statusHtml = `<span class="status-tag incomplete">${label}</span>`;
+      joinBtnHtml = `<button class="btn btn-primary join-btn" data-join-id="${ins.id}">Rejoindre</button>`;
+    }
+
+    html += `
+      <li class="team-row ${complete ? "" : "incomplete"}">
+        <span class="players">${playersHtml}</span>
+        <span style="display:flex;align-items:center;gap:8px;">${statusHtml}${joinBtnHtml}</span>
+      </li>
+    `;
+  });
+  html += "</ul>";
+  container.innerHTML = html;
+
+  container.querySelectorAll(".remove-x").forEach(btn => {
+    btn.addEventListener("click", () => handleDesinscription(btn.dataset.id, btn.dataset.name));
+  });
+  container.querySelectorAll(".join-btn").forEach(btn => {
+    btn.addEventListener("click", () => handleJoin(btn.dataset.joinId));
+  });
+}
+
+async function handleDesinscription(inscriptionId, joueurName){
+  if(!confirm(`Confirmer le désistement de ${joueurName} ?`)) return;
+  try{
+    await apiPost("desinscription", {inscriptionId, joueurName});
+    await loadInscriptions();
+  }catch(err){
+    alert("Impossible d'enregistrer le désistement. Vérifie ta connexion.");
+  }
+}
+
+async function handleJoin(inscriptionId){
+  const name = prompt("Ton nom et prénom pour rejoindre cette équipe :");
+  if(!name || !name.trim()) return;
+  try{
+    await apiPost("join", {inscriptionId, joueurName: name.trim()});
+    await loadInscriptions();
+  }catch(err){
+    alert("Impossible de rejoindre l'équipe. Vérifie ta connexion.");
+  }
+}
+
+/* ============================================================
+   FORMULAIRE INSCRIPTION (avec partenaire / en attente)
+   ============================================================ */
+const formRegister = document.getElementById("form-register");
+const registerChoiceBlock = document.getElementById("detail-register-choice");
+const partnerCountBlock = document.getElementById("reg-partner-count-block");
+const partner1Block = document.getElementById("reg-partner1-block");
+const partner2Block = document.getElementById("reg-partner2-block");
+
+function resetRegisterForm(){
+  registerMode = null;
+  formRegister.classList.add("hidden");
+  registerChoiceBlock.classList.remove("hidden");
+  formRegister.reset();
+  partnerCountBlock.classList.add("hidden");
+  partner1Block.classList.add("hidden");
+  partner2Block.classList.add("hidden");
+}
+
+document.getElementById("btn-with-partner").addEventListener("click", () => {
+  registerMode = "with";
+  registerChoiceBlock.classList.add("hidden");
+  formRegister.classList.remove("hidden");
+  document.getElementById("register-title").textContent = "Inscription avec partenaire(s)";
+
+  if(currentConcours.format === "Triplette"){
+    partnerCountBlock.classList.remove("hidden");
+    updateTripletteFields();
+  }else{
+    partnerCountBlock.classList.add("hidden");
+    partner1Block.classList.remove("hidden");
+    partner2Block.classList.add("hidden");
+  }
+});
+
+document.querySelectorAll('input[name="reg-partner-count"]').forEach(r => {
+  r.addEventListener("change", updateTripletteFields);
+});
+function updateTripletteFields(){
+  partner1Block.classList.remove("hidden");
+  const count = document.querySelector('input[name="reg-partner-count"]:checked')?.value || "1";
+  partner2Block.classList.toggle("hidden", count !== "2");
+}
+
+document.getElementById("btn-waiting").addEventListener("click", () => {
+  registerMode = "waiting";
+  registerChoiceBlock.classList.add("hidden");
+  formRegister.classList.remove("hidden");
+  document.getElementById("register-title").textContent = "Inscription en attente de partenaire";
+  partnerCountBlock.classList.add("hidden");
+  partner1Block.classList.add("hidden");
+  partner2Block.classList.add("hidden");
+});
+
+document.getElementById("btn-cancel-register").addEventListener("click", resetRegisterForm);
+
+formRegister.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const moi = document.getElementById("reg-moi").value.trim();
+  if(!moi) return;
+
+  const totalSlots = currentConcours.format === "Triplette" ? 3 : 2;
+  let joueurs = [moi, "", ""];
+
+  if(registerMode === "with"){
+    const p1 = document.getElementById("reg-partner1").value.trim();
+    joueurs[1] = p1;
+    if(currentConcours.format === "Triplette"){
+      const count = document.querySelector('input[name="reg-partner-count"]:checked')?.value || "1";
+      if(count === "2"){
+        joueurs[2] = document.getElementById("reg-partner2").value.trim();
+      }
+    }
+  }
+  joueurs = joueurs.slice(0, totalSlots);
+  const nbManquant = totalSlots - joueurs.filter(j => j && j.trim()).length;
+
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Inscription en cours…";
+
+  try{
+    await apiPost("inscription", {
+      id: uid("ins"),
+      concoursId: currentConcours.id,
+      date: currentConcours.date,
+      lieu: currentConcours.lieu,
+      format: currentConcours.format,
+      joueurs,
+      nbManquant
+    });
+    resetRegisterForm();
+    await loadInscriptions();
+  }catch(err){
+    alert("Impossible d'enregistrer l'inscription. Vérifie ta connexion.");
+  }finally{
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Valider l'inscription";
+  }
+});
+</script>
+</body>
+</html>
