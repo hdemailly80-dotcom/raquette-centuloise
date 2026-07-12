@@ -494,6 +494,70 @@
   <section id="view-detail" class="panel hidden">
     <button class="back-link" data-back="view-list">← Retour à la liste</button>
     <div id="detail-header"></div>
+
+    <div class="btn-row" id="detail-manage-row" style="margin-top:-6px;margin-bottom:20px;">
+      <button class="btn btn-ghost" id="btn-edit-concours">✏️ Modifier ce concours</button>
+      <button class="btn btn-danger" id="btn-delete-concours">🗑️ Supprimer ce concours</button>
+    </div>
+
+    <form id="form-edit-concours" class="conditional-block hidden" style="margin-bottom:20px;">
+      <h2 class="section-title" style="font-size:17px;margin-top:0;"><span class="cochon"></span>Modifier le concours</h2>
+
+      <label class="first" for="ec-date">Date du concours</label>
+      <input type="date" id="ec-date" required>
+
+      <label for="ec-lieu">Lieu</label>
+      <input type="text" id="ec-lieu" required>
+
+      <label>Format</label>
+      <div class="radio-group">
+        <label class="radio-pill">
+          <input type="radio" name="ec-format" value="Doublette">
+          <span>Doublette</span>
+        </label>
+        <label class="radio-pill">
+          <input type="radio" name="ec-format" value="Triplette">
+          <span>Triplette</span>
+        </label>
+      </div>
+
+      <div id="ec-riquier-block" class="conditional-block hidden">
+        <label class="first" for="ec-prix">Prix</label>
+        <input type="text" id="ec-prix" placeholder="Ex. 5€ ou gratuit">
+
+        <label>Accès</label>
+        <div class="radio-group">
+          <label class="radio-pill">
+            <input type="radio" name="ec-acces" value="Ouvert à tous">
+            <span>Ouvert à tous</span>
+          </label>
+          <label class="radio-pill">
+            <input type="radio" name="ec-acces" value="Interne">
+            <span>Interne</span>
+          </label>
+        </div>
+
+        <div id="ec-interne-block" class="conditional-block hidden">
+          <label class="first">Type interne</label>
+          <div class="radio-group">
+            <label class="radio-pill">
+              <input type="radio" name="ec-soustype" value="Mêlée">
+              <span>Mêlée</span>
+            </label>
+            <label class="radio-pill">
+              <input type="radio" name="ec-soustype" value="Équipe formée">
+              <span>Équipe formée</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+        <button type="button" class="btn btn-ghost" id="btn-cancel-edit-concours">Annuler</button>
+      </div>
+    </form>
+
     <div id="detail-content"><div class="loading-msg">Chargement des inscriptions…</div></div>
 
     <div class="throw-line"></div>
@@ -736,9 +800,98 @@ function openDetail(concours){
     </div>
   `;
 
+  hideEditConcoursForm();
   resetRegisterForm();
   loadInscriptions();
 }
+
+/* ============================================================
+   MODIFIER / SUPPRIMER UN CONCOURS
+   ============================================================ */
+const formEditConcours = document.getElementById("form-edit-concours");
+const ecLieu = document.getElementById("ec-lieu");
+const ecRiquierBlock = document.getElementById("ec-riquier-block");
+const ecInterneBlock = document.getElementById("ec-interne-block");
+
+function hideEditConcoursForm(){
+  formEditConcours.classList.add("hidden");
+  document.getElementById("detail-manage-row").classList.remove("hidden");
+}
+
+document.getElementById("btn-edit-concours").addEventListener("click", () => {
+  const c = currentConcours;
+  document.getElementById("ec-date").value = c.date || "";
+  ecLieu.value = c.lieu || "";
+  document.querySelector(`input[name="ec-format"][value="${c.format === "Triplette" ? "Triplette" : "Doublette"}"]`).checked = true;
+  document.getElementById("ec-prix").value = c.prix || "";
+  const acces = c.acces === "Interne" ? "Interne" : "Ouvert à tous";
+  document.querySelector(`input[name="ec-acces"][value="${acces}"]`).checked = true;
+  const sousType = c.sousType === "Équipe formée" ? "Équipe formée" : "Mêlée";
+  document.querySelector(`input[name="ec-soustype"][value="${sousType}"]`).checked = true;
+
+  refreshEcRiquierVisibility();
+  ecInterneBlock.classList.toggle("hidden", acces !== "Interne");
+
+  document.getElementById("detail-manage-row").classList.add("hidden");
+  formEditConcours.classList.remove("hidden");
+});
+
+document.getElementById("btn-cancel-edit-concours").addEventListener("click", hideEditConcoursForm);
+
+function refreshEcRiquierVisibility(){
+  ecRiquierBlock.classList.toggle("hidden", !isRiquier(ecLieu.value || ""));
+}
+ecLieu.addEventListener("input", refreshEcRiquierVisibility);
+
+document.querySelectorAll('input[name="ec-acces"]').forEach(r => {
+  r.addEventListener("change", () => {
+    const interne = document.querySelector('input[name="ec-acces"]:checked').value === "Interne";
+    ecInterneBlock.classList.toggle("hidden", !interne);
+  });
+});
+
+formEditConcours.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const riquier = isRiquier(ecLieu.value.trim());
+  const acces = riquier ? document.querySelector('input[name="ec-acces"]:checked').value : "";
+
+  const updated = {
+    id: currentConcours.id,
+    date: document.getElementById("ec-date").value,
+    lieu: ecLieu.value.trim(),
+    format: document.querySelector('input[name="ec-format"]:checked').value,
+    prix: riquier ? document.getElementById("ec-prix").value.trim() : "",
+    acces,
+    sousType: (riquier && acces === "Interne") ? document.querySelector('input[name="ec-soustype"]:checked').value : ""
+  };
+
+  const submitBtn = e.target.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Enregistrement…";
+
+  try{
+    await apiPost("updateConcours", updated);
+    hideEditConcoursForm();
+    openDetail(updated);
+  }catch(err){
+    alert("Impossible d'enregistrer les modifications. Vérifie ta connexion.");
+  }finally{
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Enregistrer les modifications";
+  }
+});
+
+document.getElementById("btn-delete-concours").addEventListener("click", async () => {
+  const ok = confirm(`Supprimer définitivement le concours du ${fmtDate(currentConcours.date)} à ${currentConcours.lieu} ?\n\nToutes les inscriptions liées seront également supprimées.`);
+  if(!ok) return;
+  try{
+    await apiPost("deleteConcours", {id: currentConcours.id});
+    showView("view-list");
+    loadConcoursList();
+  }catch(err){
+    alert("Impossible de supprimer le concours. Vérifie ta connexion.");
+  }
+});
 
 async function loadInscriptions(){
   const container = document.getElementById("detail-content");
